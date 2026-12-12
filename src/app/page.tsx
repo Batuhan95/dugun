@@ -5,8 +5,8 @@ import { districtLabel } from "@/lib/constants";
 import { tarih, tl } from "@/lib/format";
 import { readStore } from "@/lib/store";
 
-export default function HomePage() {
-  const projects = readStore().projects;
+export default async function HomePage() {
+  const projects = (await readStore()).projects;
 
   return (
     <div className="grid gap-10">

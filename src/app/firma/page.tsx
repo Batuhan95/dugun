@@ -4,8 +4,8 @@ import { tl } from "@/lib/format";
 import { readStore } from "@/lib/store";
 import { categories } from "@/lib/types";
 
-export default function VendorIndexPage() {
-  const vendors = readStore().vendors;
+export default async function VendorIndexPage() {
+  const vendors = (await readStore()).vendors;
 
   return (
     <div>

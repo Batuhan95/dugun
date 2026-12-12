@@ -19,7 +19,7 @@ export default async function CategoryPage({
   const { hata } = await searchParams;
   if (!(categories as readonly string[]).includes(category)) notFound();
   const selected = category as Category;
-  const store = readStore();
+  const store = await readStore();
   const project = store.projects.find((item) => item.id === id);
   if (!project) notFound();
 

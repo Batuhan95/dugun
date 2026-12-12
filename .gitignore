@@ -42,3 +42,4 @@ next-env.d.ts
 
 # local quote desk data
 /data
+.neon

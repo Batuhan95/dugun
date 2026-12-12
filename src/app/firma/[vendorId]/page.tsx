@@ -14,7 +14,7 @@ export default async function VendorPage({
 }) {
   const { vendorId } = await params;
   const query = await searchParams;
-  const store = readStore();
+  const store = await readStore();
   const vendor = store.vendors.find((item) => item.id === vendorId);
   if (!vendor) notFound();
 

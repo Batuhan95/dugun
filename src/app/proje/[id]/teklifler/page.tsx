@@ -20,7 +20,7 @@ export default async function QuotesPage({
   const category = (categories as readonly string[]).includes(query.kategori ?? "")
     ? (query.kategori as Category)
     : "mekan";
-  const store = readStore();
+  const store = await readStore();
   const project = store.projects.find((item) => item.id === id);
   if (!project) notFound();
 

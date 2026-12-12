@@ -109,7 +109,7 @@ function readProject(formData: FormData): Omit<WeddingProject, "id" | "budget" |
   };
 }
 
-function persistProject(input: ReturnType<typeof readProject>): string {
+async function persistProject(input: ReturnType<typeof readProject>): Promise<string> {
   const id = crypto.randomUUID();
   const draft = {
     ...input,
@@ -121,14 +121,14 @@ function persistProject(input: ReturnType<typeof readProject>): string {
   const budget = buildBudget(draft);
   draft.budget = budget.lines;
   draft.reforecastNote = budget.note;
-  updateStore((store) => {
+  await updateStore((store) => {
     store.projects.push(draft);
   });
   return id;
 }
 
 export async function createProject(formData: FormData) {
-  const id = persistProject(readProject(formData));
+  const id = await persistProject(readProject(formData));
   redirect(`/proje/${id}`);
 }
 
@@ -155,7 +155,7 @@ export async function createCesmeExample() {
   formData.set("priority1", "mekan");
   formData.set("priority2", "ikram");
   formData.set("priority3", "fotograf");
-  const id = persistProject(readProject(formData));
+  const id = await persistProject(readProject(formData));
   redirect(`/proje/${id}`);
 }
 
@@ -167,7 +167,7 @@ export async function sendRfq(formData: FormData) {
   if (!isCategory(category)) fail(back, "firma");
   if (vendorIds.length === 0) fail(back, "firma");
 
-  updateStore((store) => {
+  await updateStore((store) => {
     const project = store.projects.find((item) => item.id === projectId);
     if (!project) return;
     const known = new Set(
@@ -204,7 +204,7 @@ export async function submitQuote(formData: FormData) {
   const total = Number(formData.get("total"));
   if (!Number.isFinite(total) || total <= 0) fail(back, "teklif");
 
-  const store = readStore();
+  const store = await readStore();
   const rfq = store.rfqs.find((item) => item.id === rfqId && item.vendorIds.includes(vendorId));
   if (!rfq) fail(back, "kayit");
 
@@ -241,7 +241,7 @@ export async function submitQuote(formData: FormData) {
     createdAt: new Date().toISOString(),
   };
 
-  updateStore((current) => {
+  await updateStore((current) => {
     current.quotes = current.quotes.filter(
       (item) => !(item.rfqId === rfqId && item.vendorId === vendorId),
     );
@@ -255,7 +255,7 @@ export async function submitQuote(formData: FormData) {
 
 export async function bookQuote(formData: FormData) {
   const quoteId = text(formData, "quoteId");
-  const store = readStore();
+  const store = await readStore();
   const quote = store.quotes.find((item) => item.id === quoteId);
   const rfq = quote ? store.rfqs.find((item) => item.id === quote.rfqId) : undefined;
   const project = rfq ? store.projects.find((item) => item.id === rfq.projectId) : undefined;
@@ -267,7 +267,7 @@ export async function bookQuote(formData: FormData) {
   if (priced.tco === null && !checked(formData, "acceptGaps")) fail(back, "bosluk");
   const amount = priced.tco ?? priced.base;
 
-  updateStore((current) => {
+  await updateStore((current) => {
     const live = current.projects.find((item) => item.id === project.id);
     if (!live) return;
     current.bookings = current.bookings.filter(

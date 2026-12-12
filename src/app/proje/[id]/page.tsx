@@ -17,7 +17,7 @@ export default async function ProjectPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const store = readStore();
+  const store = await readStore();
   const project = store.projects.find((item) => item.id === id);
   if (!project) notFound();
 
